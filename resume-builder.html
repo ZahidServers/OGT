@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resume Builder — OverseasGulfTimes</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ───────────────────────────────── */
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --blue:#007BFF;--blue-dark:#0056B3;--blue-light:#E8F2FF;
+  --teal:#50E3C2;--mint:#D6E9C6;
+  --bg:#F0F6FF;--white:#fff;--border:#D0E4F7;
+  --text:#212121;--muted:#666;
+  --shadow:0 4px 20px rgba(0,123,255,.10);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh;}
+
+/* ── HEADER ─────────────────────────────────────── */
+.rb-header{background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 12px rgba(0,123,255,.25);}
+.rb-header h1{font-size:18px;font-weight:800;letter-spacing:-.3px;}
+.rb-header p{font-size:12px;opacity:.75;margin-top:1px;}
+.rb-header-actions{margin-left:auto;display:flex;gap:8px;}
+.btn-dl{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.35);color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;backdrop-filter:blur(4px);}
+.btn-dl:hover{background:rgba(255,255,255,.28);}
+.btn-dl.primary{background:#fff;color:var(--blue-dark);}
+.btn-dl.primary:hover{background:#f0f0f0;}
+
+/* ── TEMPLATE BAR ───────────────────────────────── */
+.tmpl-bar{background:var(--white);border-bottom:1.5px solid var(--border);padding:10px 24px;display:flex;align-items:center;gap:8px;overflow-x:auto;}
+.tmpl-bar span{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;margin-right:4px;}
+.tmpl-btn{border:1.5px solid var(--border);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;background:var(--white);color:#444;white-space:nowrap;transition:all .2s;}
+.tmpl-btn:hover{border-color:var(--blue);color:var(--blue);}
+.tmpl-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+
+/* ── MAIN LAYOUT ────────────────────────────────── */
+.rb-body{display:grid;grid-template-columns:420px 1fr;gap:0;min-height:calc(100vh - 110px);}
+@media(max-width:900px){.rb-body{grid-template-columns:1fr;}}
+
+/* ── FORM PANEL ─────────────────────────────────── */
+.form-panel{background:var(--white);border-right:1.5px solid var(--border);overflow-y:auto;padding:20px;max-height:calc(100vh - 110px);}
+.section-card{border:1.5px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden;}
+.section-head{background:var(--blue-light);padding:11px 16px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--blue-dark);display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.section-head .toggle{font-size:16px;transition:transform .2s;}
+.section-head.open .toggle{transform:rotate(180deg);}
+.section-body{padding:14px 16px;display:none;}
+.section-body.open{display:block;}
+.fg{margin-bottom:10px;}
+.fg label{font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'Inter',sans-serif;color:var(--text);outline:none;transition:border .2s,box-shadow .2s;background:var(--white);}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,123,255,.1);}
+.fg textarea{resize:vertical;min-height:70px;}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tag-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.tag{background:var(--blue-light);color:var(--blue-dark);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px;}
+.tag .rm{cursor:pointer;font-weight:900;opacity:.6;font-size:13px;line-height:1;}
+.tag .rm:hover{opacity:1;color:#ef4444;}
+.add-btn{background:linear-gradient(135deg,var(--blue),var(--blue-dark));color:#fff;border:none;padding:7px 14px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s;margin-bottom:10px;}
+.add-btn:hover{opacity:.9;}
+.entry-card{border:1.5px solid var(--border);border-radius:9px;padding:12px;margin-bottom:9px;position:relative;}
+.entry-card .rm-entry{position:absolute;top:9px;right:9px;background:#fee2e2;border:none;color:#b91c1c;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;}
+.entry-card .rm-entry:hover{background:#fca5a5;}
+.photo-wrap{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.photo-circle{width:72px;height:72px;border-radius:50%;border:2.5px dashed var(--border);background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;overflow:hidden;flex-shrink:0;}
+.photo-circle img{width:100%;height:100%;object-fit:cover;}
+.photo-hint{font-size:11px;color:var(--muted);line-height:1.5;}
+.checkbox-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;}
+.checkbox-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue);cursor:pointer;}
+.checkbox-row span{font-size:13px;font-weight:500;}
+/* progress */
+.profile-progress{background:var(--blue-light);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12px;}
+.progress-bar-bg{background:#dde8f7;border-radius:4px;height:6px;margin-top:6px;}
+.progress-bar-fill{background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:4px;height:6px;transition:width .5s ease;}
+
+/* ── PREVIEW PANEL ──────────────────────────────── */
+.preview-panel{background:#e8ecf0;overflow-y:auto;padding:24px;max-height:calc(100vh - 110px);display:flex;flex-direction:column;align-items:center;}
+.preview-wrap{width:100%;max-width:794px;background:var(--white);box-shadow:0 8px 40px rgba(0,0,0,.15);border-radius:4px;min-height:1000px;}
+#cv-output{width:100%;}
+
+/* ── CV TEMPLATES ───────────────────────────────── */
+
+/* OCEAN */
+.cv-ocean{display:flex;font-size:13px;min-height:1000px;}
+.cv-ocean .cv-left{width:36%;background:#1E3A5F;color:#fff;padding:28px 20px;flex-shrink:0;}
+.cv-ocean .cv-right{flex:1;padding:28px 22px;}
+.cv-ocean .cv-photo{width:90px;height:90px;border-radius:50%;border:3px solid rgba(255,255,255,.3);margin:0 auto 14px;display:block;object-fit:cover;background:#2a4a7f;display:flex;align-items:center;justify-content:center;font-size:32px;overflow:hidden;}
+.cv-ocean .cv-photo img{width:100%;height:100%;object-fit:cover;}
+.cv-ocean .cv-name-left{text-align:center;font-size:16px;font-weight:700;margin-bottom:3px;}
+.cv-ocean .cv-title-left{text-align:center;font-size:11px;opacity:.7;margin-bottom:18px;}
+.cv-ocean .cv-sec-hd-l{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1px;opacity:.6;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:5px;margin:14px 0 8px;}
+.cv-ocean .cv-info-row{font-size:11px;opacity:.85;margin-bottom:5px;display:flex;gap:6px;align-items:flex-start;word-break:break-word;}
+.cv-ocean .cv-right h1{font-size:22px;font-weight:900;color:#1E3A5F;margin-bottom:2px;}
+.cv-ocean .cv-right .sub{font-size:12px;color:#666;margin-bottom:14px;}
+.cv-ocean .cv-sec-hd-r{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#1E3A5F;border-bottom:2px solid #1E3A5F;padding-bottom:4px;margin:14px 0 8px;}
+.cv-ocean .cv-entry{margin-bottom:10px;}
+.cv-ocean .cv-entry-title{font-size:13px;font-weight:700;}
+.cv-ocean .cv-entry-sub{font-size:11px;color:#666;margin-bottom:3px;}
+.cv-ocean .cv-entry-desc{font-size:12px;color:#444;line-height:1.6;}
+.cv-ocean .skill-tag{display:inline-block;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:12px;font-size:11px;margin:2px;}
+.cv-ocean .cv-lang{font-size:12px;opacity:.85;margin-bottom:5px;}
+
+/* CLASSIC */
+.cv-classic{padding:36px 40px;font-size:13px;color:#222;}
+.cv-classic .cv-head{text-align:center;border-bottom:2px solid #222;padding-bottom:14px;margin-bottom:16px;}
+.cv-classic .cv-head h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;letter-spacing:.5px;}
+.cv-classic .cv-head .sub{font-size:12px;color:#555;margin-top:4px;}
+.cv-classic .cv-head .contacts{font-size:11px;color:#666;margin-top:6px;}
+.cv-classic .cv-sec{margin-bottom:16px;}
+.cv-classic .cv-sec-hd{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #ccc;padding-bottom:4px;margin-bottom:8px;color:#333;}
+.cv-classic .cv-entry{display:grid;grid-template-columns:1fr auto;margin-bottom:8px;}
+.cv-classic .cv-entry-title{font-size:13px;font-weight:700;}
+.cv-classic .cv-entry-sub{font-size:11px;color:#666;}
+.cv-classic .cv-entry-desc{font-size:12px;color:#444;line-height:1.6;grid-column:1/-1;margin-top:3px;}
+.cv-classic .cv-entry-date{font-size:11px;color:#888;white-space:nowrap;}
+.cv-classic .skill-tag{display:inline-block;background:#f0f0f0;padding:3px 10px;border-radius:4px;font-size:11px;margin:2px;border:1px solid #ddd;}
+.cv-classic .cv-photo-classic{float:right;width:80px;height:80px;border-radius:4px;object-fit:cover;margin-left:16px;border:1px solid #ddd;}
+
+/* GULF (two column, green accent) */
+.cv-gulf{display:flex;font-size:13px;min-height:1000px;}
+.cv-gulf .cv-left{width:34%;background:#003366;color:#fff;padding:26px 18px;flex-shrink:0;}
+.cv-gulf .cv-right{flex:1;padding:26px 22px;}
+.cv-gulf .cv-photo{width:88px;height:88px;border-radius:50%;border:3px solid rgba(255,255,255,.25);margin:0 auto 12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px;background:#004080;}
+.cv-gulf .cv-photo img{width:100%;height:100%;object-fit:cover;}
+.cv-gulf .cv-name-left{text-align:center;font-size:15px;font-weight:700;margin-bottom:2px;}
+.cv-gulf .cv-title-left{text-align:center;font-size:10px;opacity:.65;margin-bottom:16px;}
+.cv-gulf .cv-sec-hd-l{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#50E3C2;border-bottom:1px solid rgba(80,227,194,.3);padding-bottom:4px;margin:12px 0 7px;}
+.cv-gulf .cv-info-row{font-size:11px;opacity:.8;margin-bottom:4px;word-break:break-word;}
+.cv-gulf .cv-right h1{font-size:22px;font-weight:900;color:#003366;margin-bottom:2px;}
+.cv-gulf .cv-right .sub{font-size:12px;color:#666;margin-bottom:14px;}
+.cv-gulf .cv-sec-hd-r{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#003366;border-left:3px solid #50E3C2;padding-left:8px;margin:14px 0 8px;}
+.cv-gulf .cv-entry{margin-bottom:10px;}
+.cv-gulf .cv-entry-title{font-size:13px;font-weight:700;}
+.cv-gulf .cv-entry-sub{font-size:11px;color:#666;margin-bottom:3px;}
+.cv-gulf .cv-entry-desc{font-size:12px;color:#444;line-height:1.6;}
+.cv-gulf .skill-tag{display:inline-block;background:#e6f0ff;color:#003366;padding:3px 10px;border-radius:12px;font-size:11px;margin:2px;border:1px solid #c0d8f0;}
+
+/* MINIMAL */
+.cv-minimal{padding:40px 48px;font-size:13px;color:#222;}
+.cv-minimal .cv-head{margin-bottom:20px;}
+.cv-minimal .cv-head h1{font-size:28px;font-weight:900;letter-spacing:-1px;margin-bottom:4px;}
+.cv-minimal .cv-head .sub{font-size:13px;color:#666;border-left:3px solid #222;padding-left:10px;}
+.cv-minimal .cv-head .contacts{font-size:11px;color:#888;margin-top:8px;}
+.cv-minimal .cv-sec{margin-bottom:18px;}
+.cv-minimal .cv-sec-hd{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:#999;margin-bottom:10px;}
+.cv-minimal .cv-entry{margin-bottom:10px;padding-left:12px;border-left:2px solid #eee;}
+.cv-minimal .cv-entry-title{font-size:13px;font-weight:700;}
+.cv-minimal .cv-entry-sub{font-size:11px;color:#888;margin-bottom:3px;}
+.cv-minimal .cv-entry-desc{font-size:12px;color:#555;line-height:1.6;}
+.cv-minimal .skill-tag{display:inline-block;background:#f8f8f8;padding:3px 10px;border-radius:3px;font-size:11px;margin:2px;border:1px solid #eee;color:#444;}
+
+/* DARK */
+.cv-dark{padding:32px 36px;font-size:13px;background:#1a1a2e;color:#e8e8e8;min-height:1000px;}
+.cv-dark .cv-head{border-bottom:1px solid #333;padding-bottom:14px;margin-bottom:16px;display:flex;align-items:center;gap:16px;}
+.cv-dark .cv-photo-dark{width:72px;height:72px;border-radius:10px;border:2px solid #444;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:28px;background:#252540;flex-shrink:0;}
+.cv-dark .cv-photo-dark img{width:100%;height:100%;object-fit:cover;}
+.cv-dark .cv-head h1{font-size:22px;font-weight:800;color:#fff;}
+.cv-dark .cv-head .sub{font-size:12px;color:#888;margin-top:3px;}
+.cv-dark .cv-head .contacts{font-size:11px;color:#666;margin-top:5px;}
+.cv-dark .cv-sec{margin-bottom:16px;}
+.cv-dark .cv-sec-hd{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:#50E3C2;margin-bottom:8px;}
+.cv-dark .cv-entry{margin-bottom:10px;padding:10px 12px;background:#252540;border-radius:6px;}
+.cv-dark .cv-entry-title{font-size:13px;font-weight:700;color:#fff;}
+.cv-dark .cv-entry-sub{font-size:11px;color:#888;margin-bottom:3px;}
+.cv-dark .cv-entry-desc{font-size:12px;color:#aaa;line-height:1.6;}
+.cv-dark .skill-tag{display:inline-block;background:#252540;border:1px solid #444;padding:3px 10px;border-radius:12px;font-size:11px;margin:2px;color:#50E3C2;}
+
+/* BIODATA (Indian style) */
+.cv-biodata{padding:30px 36px;font-size:13px;color:#222;}
+.cv-biodata .cv-head{text-align:center;border:2px solid #8B0000;padding:16px;margin-bottom:16px;border-radius:4px;}
+.cv-biodata .cv-head h1{font-family:'Playfair Display',serif;font-size:24px;font-weight:900;color:#8B0000;}
+.cv-biodata .cv-head .sub{font-size:12px;color:#555;margin-top:3px;}
+.cv-biodata .cv-photo-bio{float:right;width:90px;height:110px;border:2px solid #8B0000;object-fit:cover;margin-left:14px;}
+.cv-biodata .cv-sec{margin-bottom:14px;}
+.cv-biodata .cv-sec-hd{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#8B0000;border-bottom:2px double #8B0000;padding-bottom:4px;margin-bottom:8px;}
+.cv-biodata .bio-row{display:grid;grid-template-columns:160px 1fr;gap:8px;margin-bottom:5px;font-size:12px;}
+.cv-biodata .bio-row .lbl{font-weight:700;color:#555;}
+.cv-biodata .bio-row .val::before{content:': ';}
+.cv-biodata .cv-entry{margin-bottom:8px;}
+.cv-biodata .cv-entry-title{font-size:13px;font-weight:700;}
+.cv-biodata .cv-entry-sub{font-size:11px;color:#666;}
+.cv-biodata .cv-entry-desc{font-size:12px;color:#444;line-height:1.5;}
+.cv-biodata .skill-tag{display:inline-block;background:#fff8f0;color:#8B0000;padding:3px 10px;border-radius:4px;font-size:11px;margin:2px;border:1px solid #f0d0b0;}
+
+/* MODERN */
+.cv-modern{display:grid;grid-template-rows:auto 1fr;font-size:13px;min-height:1000px;}
+.cv-modern .cv-banner{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:28px 32px;display:flex;align-items:center;gap:20px;}
+.cv-modern .cv-photo-mod{width:80px;height:80px;border-radius:50%;border:3px solid rgba(255,255,255,.3);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px;background:rgba(255,255,255,.15);}
+.cv-modern .cv-photo-mod img{width:100%;height:100%;object-fit:cover;}
+.cv-modern .cv-banner h1{font-size:22px;font-weight:900;}
+.cv-modern .cv-banner .sub{font-size:12px;opacity:.8;margin-top:2px;}
+.cv-modern .cv-banner .contacts{font-size:11px;opacity:.65;margin-top:6px;}
+.cv-modern .cv-content{display:grid;grid-template-columns:1fr 1.4fr;min-height:800px;}
+.cv-modern .cv-left-mod{background:#f8f8ff;padding:22px 20px;border-right:1.5px solid #e8e0f0;}
+.cv-modern .cv-right-mod{padding:22px 22px;}
+.cv-modern .cv-sec-hd-l{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#764ba2;border-bottom:2px solid #e8e0f0;padding-bottom:4px;margin:12px 0 8px;}
+.cv-modern .cv-sec-hd-r{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#667eea;border-left:3px solid #667eea;padding-left:8px;margin:12px 0 8px;}
+.cv-modern .skill-tag{display:inline-block;background:#ede9ff;color:#764ba2;padding:3px 10px;border-radius:12px;font-size:11px;margin:2px;}
+.cv-modern .cv-entry{margin-bottom:10px;}
+.cv-modern .cv-entry-title{font-size:13px;font-weight:700;color:#222;}
+.cv-modern .cv-entry-sub{font-size:11px;color:#888;margin-bottom:3px;}
+.cv-modern .cv-entry-desc{font-size:12px;color:#444;line-height:1.6;}
+.cv-modern .bio-row{font-size:12px;margin-bottom:5px;display:flex;gap:6px;}
+.cv-modern .bio-row .lbl{font-weight:700;color:#888;flex-shrink:0;}
+
+/* ── SCROLLBAR ──────────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:4px;}
+::-webkit-scrollbar-track{background:#f0f0f0;}
+::-webkit-scrollbar-thumb{background:var(--blue);border-radius:4px;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="rb-header">
+  <div>
+    <h1>📄 Resume Builder</h1>
+    <p>Create professional Gulf job resumes — PDF download ready</p>
+  </div>
+  <div class="rb-header-actions">
+    <button class="btn-dl" onclick="resetForm()">🔄 Reset</button>
+    <button class="btn-dl primary" onclick="downloadPDF()">⬇ Download PDF</button>
+  </div>
+</div>
+
+<!-- TEMPLATE BAR -->
+<div class="tmpl-bar">
+  <span>Template:</span>
+  <button class="tmpl-btn active" onclick="setTemplate('ocean',this)">🌊 Ocean</button>
+  <button class="tmpl-btn" onclick="setTemplate('gulf',this)">🌴 Gulf</button>
+  <button class="tmpl-btn" onclick="setTemplate('classic',this)">🎩 Classic</button>
+  <button class="tmpl-btn" onclick="setTemplate('minimal',this)">⬜ Minimal</button>
+  <button class="tmpl-btn" onclick="setTemplate('modern',this)">💜 Modern</button>
+  <button class="tmpl-btn" onclick="setTemplate('dark',this)">🌙 Dark</button>
+  <button class="tmpl-btn" onclick="setTemplate('biodata',this)">📋 Biodata</button>
+</div>
+
+<!-- MAIN -->
+<div class="rb-body">
+
+  <!-- FORM -->
+  <div class="form-panel" id="formPanel">
+
+    <!-- PROGRESS -->
+    <div class="profile-progress">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;color:var(--blue-dark);">Profile Completeness</span>
+        <span id="pct-label" style="font-weight:700;color:var(--blue);">0%</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="pct-bar" style="width:0%;"></div></div>
+    </div>
+
+    <!-- PHOTO & PERSONAL -->
+    <div class="section-card">
+      <div class="section-head open" onclick="toggleSection(this)">👤 Personal Info <span class="toggle">▲</span></div>
+      <div class="section-body open">
+        <!-- Photo -->
+        <div class="photo-wrap">
+          <div class="photo-circle" id="photoCircle" onclick="document.getElementById('photoInput').click()">
+            <span id="photoEmoji">📷</span>
+          </div>
+          <div class="photo-hint">Click to upload photo<br><small style="color:#aaa;">Optional · JPG/PNG</small></div>
+          <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="loadPhoto(this)">
+        </div>
+        <div class="fr2">
+          <div class="fg"><label>Full Name *</label><input id="f_name" placeholder="Rahul Singh" oninput="render()"></div>
+          <div class="fg"><label>Job Title / Position</label><input id="f_title" placeholder="Civil Engineer" oninput="render()"></div>
+        </div>
+        <div class="fr2">
+          <div class="fg"><label>Date of Birth</label><input type="date" id="f_dob" oninput="render()"></div>
+          <div class="fg"><label>Gender</label>
+            <select id="f_gender" onchange="render()">
+              <option value="">Select</option>
+              <option>Male</option><option>Female</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg"><label>Nationality</label><input id="f_nationality" placeholder="Indian" oninput="render()"></div>
+        <div class="fg"><label>Religion (optional)</label><input id="f_religion" placeholder="e.g. Muslim" oninput="render()"></div>
+        <div class="fg"><label>Marital Status</label>
+          <select id="f_marital" onchange="render()">
+            <option value="">Select</option>
+            <option>Single</option><option>Married</option><option>Divorced</option>
+          </select>
+        </div>
+        <div class="fg"><label>Bio / Objective</label><textarea id="f_bio" placeholder="Brief summary about yourself..." oninput="render()"></textarea></div>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div class="section-card">
+      <div class="section-head" onclick="toggleSection(this)">📞 Contact Details <span class="toggle">▼</span></div>
+      <div class="section-body">
+        <div class="fg"><label>Phone / WhatsApp *</label><input id="f_phone" placeholder="+91 98765 43210" oninput="render()"></div>
+        <div class="fg"><label>Email</label><input type="email" id="f_email" placeholder="you@example.com" oninput="render()"></div>
+        <div class="fg"><label>City, Country</label><input id="f_location" placeholder="Mumbai, India" oninput="render()"></div>
+        <div class="fg"><label>LinkedIn (optional)</label><input id="f_linkedin" placeholder="linkedin.com/in/yourname" oninput="render()"></div>
+      </div>
+    </div>
+
+    <!-- PASSPORT -->
+    <div class="section-card">
+      <div class="section-head" onclick="toggleSection(this)">🛂 Passport / Visa <span class="toggle">▼</span></div>
+      <div class="section-body">
+        <label class="checkbox-row">
+          <input type="checkbox" id="f_has_passport" onchange="togglePassport(); render()">
+          <span>I have a valid passport</span>
+        </label>
+        <div id="passport_fields" style="display:none;">
+          <div class="fr2">
+            <div class="fg"><label>Passport Number</label><input id="f_passport_no" placeholder="P1234567" oninput="render()"></div>
+            <div class="fg"><label>Expiry Date</label><input type="date" id="f_passport_exp" oninput="render()"></div>
+          </div>
+        </div>
+        <div id="no_passport_note" style="background:#fef9c3;border-radius:7px;padding:8px 11px;font-size:11px;color:#854d0e;">
+          ℹ No passport — check the box above once you have one. You can still apply to many jobs.
+        </div>
+        <div class="fg" style="margin-top:10px;"><label>Current Visa Status (if abroad)</label>
+          <select id="f_visa" onchange="render()">
+            <option value="">Not applicable</option>
+            <option>Visit Visa</option><option>Employment Visa</option><option>Residence Visa</option>
+            <option>Student Visa</option><option>Freelance Visa</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="section-card">
+      <div class="section-head" onclick="toggleSection(this)">⚡ Skills <span class="toggle">▼</span></div>
+      <div class="section-body">
+        <div class="fg">
+          <label>Add Skill (press Enter)</label>
+          <input id="skillInput" placeholder="e.g. AutoCAD, Forklift, MS Excel..." onkeydown="addSkillOnEnter(event)">
+        </div>
+        <div class="tag-wrap" id="skillTags"></div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="section-card">
+      <div class="section-head" onclick="toggleSection(this)">💼 Work Experience <span class="toggle">▼</span></div>
+      <div class="section-body">
+        <button class="add-btn" onclick="addExp()">+ Add Experience</button>
+        <div id="expList"></div>
+      </div>
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="section-card">
+      <div class="section-head" onclick="toggleSection(this)">🎓 Education <span class="toggle">▼</span></div>
+      <div class="section-body">
+        <button class="add-btn" onclick="addEdu()">+ Add Education</button>
+        <div id="eduList"></div>
+      </div>
+    </div>
+
+    <!-- LANGUAGES -->
+    <div class="section-card">
+      <div class="section-head" onclick="toggleSection(this)">🌐 Languages <span class="toggle">▼</span></div>
+      <div class="section-body">
+        <div class="fg">
+          <label>Add Language (press Enter)</label>
+          <input id="langInput" placeholder="e.g. Hindi, Arabic, English..." onkeydown="addLangOnEnter(event)">
+        </div>
+        <div class="tag-wrap" id="langTags"></div>
+      </div>
+    </div>
+
+    <!-- REFERENCES -->
+    <div class="section-card">
+      <div class="section-head" onclick="toggleSection(this)">📋 References <span class="toggle">▼</span></div>
+      <div class="section-body">
+        <label class="checkbox-row">
+          <input type="checkbox" id="f_ref_on_request" onchange="render()" checked>
+          <span>References available on request</span>
+        </label>
+      </div>
+    </div>
+
+  </div><!-- /form-panel -->
+
+  <!-- PREVIEW -->
+  <div class="preview-panel">
+    <div class="preview-wrap">
+      <div id="cv-output"></div>
+    </div>
+  </div>
+
+</div><!-- /rb-body -->
+
+<script>
+// ══ STATE ═══════════════════════════════════════
+const S = {
+  photo: '',
+  name: '', title: '', dob: '', gender: '', nationality: '', religion: '', marital: '', bio: '',
+  phone: '', email: '', location: '', linkedin: '',
+  hasPassport: false, passportNo: '', passportExp: '', visa: '',
+  skills: [],
+  exp: [],
+  edu: [],
+  langs: [],
+  refOnRequest: true,
+};
+let currentTemplate = 'ocean';
+
+// ══ SECTION TOGGLE ══════════════════════════════
+function toggleSection(head) {
+  head.classList.toggle('open');
+  const body = head.nextElementSibling;
+  body.classList.toggle('open');
+  head.querySelector('.toggle').textContent = body.classList.contains('open') ? '▲' : '▼';
+}
+
+// ══ PHOTO ════════════════════════════════════════
+function loadPhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    S.photo = e.target.result;
+    const circle = document.getElementById('photoCircle');
+    circle.innerHTML = `<img src="${S.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+
+// ══ PASSPORT TOGGLE ═════════════════════════════
+function togglePassport() {
+  S.hasPassport = document.getElementById('f_has_passport').checked;
+  document.getElementById('passport_fields').style.display = S.hasPassport ? 'block' : 'none';
+  document.getElementById('no_passport_note').style.display = S.hasPassport ? 'none' : 'block';
+}
+
+// ══ SKILLS ═══════════════════════════════════════
+function addSkillOnEnter(e) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const val = e.target.value.trim();
+  if (!val || S.skills.includes(val)) return;
+  S.skills.push(val);
+  e.target.value = '';
+  renderSkillTags();
+  render();
+}
+function removeSkill(i) {
+  S.skills.splice(i, 1);
+  renderSkillTags();
+  render();
+}
+function renderSkillTags() {
+  document.getElementById('skillTags').innerHTML = S.skills.map((s, i) =>
+    `<span class="tag">${esc(s)}<span class="rm" onclick="removeSkill(${i})">×</span></span>`
+  ).join('');
+}
+
+// ══ LANGUAGES ════════════════════════════════════
+function addLangOnEnter(e) {
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const val = e.target.value.trim();
+  if (!val || S.langs.includes(val)) return;
+  S.langs.push(val);
+  e.target.value = '';
+  renderLangTags();
+  render();
+}
+function removeLang(i) {
+  S.langs.splice(i, 1);
+  renderLangTags();
+  render();
+}
+function renderLangTags() {
+  document.getElementById('langTags').innerHTML = S.langs.map((l, i) =>
+    `<span class="tag">${esc(l)}<span class="rm" onclick="removeLang(${i})">×</span></span>`
+  ).join('');
+}
+
+// ══ EXPERIENCE ═══════════════════════════════════
+function addExp() {
+  const id = Date.now();
+  S.exp.push({ id, company: '', role: '', from: '', to: '', current: false, desc: '' });
+  renderExpList();
+}
+function removeExp(id) {
+  S.exp = S.exp.filter(e => e.id !== id);
+  renderExpList();
+  render();
+}
+function updateExp(id, field, val) {
+  const e = S.exp.find(e => e.id === id);
+  if (e) { e[field] = val; render(); }
+}
+function toggleCurrentExp(id, checked) {
+  const e = S.exp.find(e => e.id === id);
+  if (e) {
+    e.current = checked;
+    document.getElementById(`exp_to_${id}`).disabled = checked;
+    if (checked) document.getElementById(`exp_to_${id}`).value = '';
+    render();
+  }
+}
+function renderExpList() {
+  document.getElementById('expList').innerHTML = S.exp.map(e => `
+    <div class="entry-card">
+      <button class="rm-entry" onclick="removeExp(${e.id})">✕ Remove</button>
+      <div class="fr2">
+        <div class="fg"><label>Company</label><input value="${esc(e.company)}" placeholder="Company Name" oninput="updateExp(${e.id},'company',this.value)"></div>
+        <div class="fg"><label>Role / Position</label><input value="${esc(e.role)}" placeholder="e.g. Scaffolder" oninput="updateExp(${e.id},'role',this.value)"></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label>From</label><input type="month" value="${e.from}" oninput="updateExp(${e.id},'from',this.value)"></div>
+        <div class="fg"><label>To</label><input type="month" id="exp_to_${e.id}" value="${e.to}" ${e.current?'disabled':''} oninput="updateExp(${e.id},'to',this.value)"></div>
+      </div>
+      <label class="checkbox-row" style="margin-bottom:6px;">
+        <input type="checkbox" ${e.current?'checked':''} onchange="toggleCurrentExp(${e.id},this.checked)">
+        <span style="font-size:12px;">Currently working here</span>
+      </label>
+      <div class="fg"><label>Description</label><textarea placeholder="Key duties and achievements..." oninput="updateExp(${e.id},'desc',this.value)">${esc(e.desc)}</textarea></div>
+    </div>
+  `).join('');
+}
+
+// ══ EDUCATION ═══════════════════════════════════
+function addEdu() {
+  const id = Date.now();
+  S.edu.push({ id, level: '10th Passed', school: '', year: '', grade: '' });
+  renderEduList();
+}
+function removeEdu(id) {
+  S.edu = S.edu.filter(e => e.id !== id);
+  renderEduList();
+  render();
+}
+function updateEdu(id, field, val) {
+  const e = S.edu.find(e => e.id === id);
+  if (e) { e[field] = val; render(); }
+}
+function renderEduList() {
+  document.getElementById('eduList').innerHTML = S.edu.map(e => `
+    <div class="entry-card">
+      <button class="rm-entry" onclick="removeEdu(${e.id})">✕ Remove</button>
+      <div class="fg"><label>Level</label>
+        <select onchange="updateEdu(${e.id},'level',this.value)">
+          ${['Uneducated','School Dropout','10th Passed','12th Passed','ITI / Vocational','Diploma','Graduate','Post Graduate','PhD'].map(o=>`<option${e.level===o?' selected':''}>${o}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fg"><label>School / College</label><input value="${esc(e.school)}" placeholder="Institution name" oninput="updateEdu(${e.id},'school',this.value)"></div>
+      <div class="fr2">
+        <div class="fg"><label>Year</label><input value="${esc(e.year)}" placeholder="2020" oninput="updateEdu(${e.id},'year',this.value)"></div>
+        <div class="fg"><label>Grade / %</label><input value="${esc(e.grade)}" placeholder="75%" oninput="updateEdu(${e.id},'grade',this.value)"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══ TEMPLATE ════════════════════════════════════
+function setTemplate(t, btn) {
+  currentTemplate = t;
+  document.querySelectorAll('.tmpl-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  render();
+}
+
+// ══ SYNC STATE FROM FORM ═════════════════════════
+function syncState() {
+  const g = id => document.getElementById(id)?.value || '';
+  S.name        = g('f_name');
+  S.title       = g('f_title');
+  S.dob         = g('f_dob');
+  S.gender      = g('f_gender');
+  S.nationality = g('f_nationality');
+  S.religion    = g('f_religion');
+  S.marital     = g('f_marital');
+  S.bio         = g('f_bio');
+  S.phone       = g('f_phone');
+  S.email       = g('f_email');
+  S.location    = g('f_location');
+  S.linkedin    = g('f_linkedin');
+  S.hasPassport = document.getElementById('f_has_passport')?.checked || false;
+  S.passportNo  = g('f_passport_no');
+  S.passportExp = g('f_passport_exp');
+  S.visa        = g('f_visa');
+  S.refOnRequest= document.getElementById('f_ref_on_request')?.checked !== false;
+  updateProgress();
+}
+
+function updateProgress() {
+  const checks = [S.name, S.title, S.phone, S.email, S.location, S.bio,
+    S.skills.length>0, S.exp.length>0, S.edu.length>0, S.langs.length>0];
+  const done = checks.filter(Boolean).length;
+  const pct  = Math.round((done / checks.length) * 100);
+  document.getElementById('pct-label').textContent = pct + '%';
+  document.getElementById('pct-bar').style.width = pct + '%';
+}
+
+// ══ HTML HELPERS ════════════════════════════════
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function photoTag(cls, fallback='👤') {
+  if (!S.photo) return `<div class="${cls}" style="display:flex;align-items:center;justify-content:center;font-size:26px;background:rgba(255,255,255,.15);">${fallback}</div>`;
+  return `<div class="${cls}"><img src="${S.photo}" style="width:100%;height:100%;object-fit:cover;"></div>`;
+}
+function skillsHTML(tagClass) {
+  if (!S.skills.length) return '';
+  return S.skills.map(s => `<span class="${tagClass}">${esc(s)}</span>`).join('');
+}
+function expHTML(entryClass) {
+  return S.exp.map(e => `
+    <div class="${entryClass}">
+      <div class="cv-entry-title">${esc(e.role)}${e.company?` — <span style="font-weight:500;">${esc(e.company)}</span>`:''}</div>
+      <div class="cv-entry-sub">${e.from?fmtMonth(e.from):''}${(e.from&&(e.to||e.current))?' → ':''}${e.current?'Present':e.to?fmtMonth(e.to):''}</div>
+      ${e.desc?`<div class="cv-entry-desc">${esc(e.desc).replace(/\n/g,'<br>')}</div>`:''}
+    </div>`).join('');
+}
+function eduHTML(entryClass) {
+  return S.edu.map(e => `
+    <div class="${entryClass}">
+      <div class="cv-entry-title">${esc(e.level)}${e.school?` — ${esc(e.school)}`:''}</div>
+      <div class="cv-entry-sub">${e.year?e.year:''}${e.grade?' · '+esc(e.grade):''}</div>
+    </div>`).join('');
+}
+function fmtMonth(m) {
+  if (!m) return '';
+  const [y, mo] = m.split('-');
+  const months = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${months[parseInt(mo)]} ${y}`;
+}
+function contactsLine() {
+  const parts = [S.phone, S.email, S.location, S.linkedin].filter(Boolean);
+  return parts.map(p => esc(p)).join('  |  ');
+}
+function personalBioRows(cls='bio-row', lblcls='lbl', valcls='val') {
+  const rows = [
+    ['Date of Birth', S.dob],
+    ['Gender', S.gender],
+    ['Nationality', S.nationality],
+    ['Religion', S.religion],
+    ['Marital Status', S.marital],
+    ['Passport', S.hasPassport ? (S.passportNo||'Yes') + (S.passportExp?' (Exp: '+S.passportExp+')':'') : 'Not available'],
+    ['Visa Status', S.visa],
+  ].filter(r => r[1]);
+  return rows.map(r => `<div class="${cls}"><span class="${lblcls}">${r[0]}</span><span class="${valcls}">${esc(r[1])}</span></div>`).join('');
+}
+
+// ══ RENDER ══════════════════════════════════════
+function render() {
+  syncState();
+  const out = document.getElementById('cv-output');
+  const name  = S.name  || 'Your Name';
+  const title = S.title || 'Job Title';
+
+  if (currentTemplate === 'ocean') {
+    out.innerHTML = `<div class="cv-ocean">
+      <div class="cv-left">
+        <div class="cv-photo" style="width:90px;height:90px;border-radius:50%;border:3px solid rgba(255,255,255,.3);margin:0 auto 14px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px;background:#2a4a7f;">
+          ${S.photo?`<img src="${S.photo}" style="width:100%;height:100%;object-fit:cover;">`:'👤'}
+        </div>
+        <div class="cv-name-left">${esc(name)}</div>
+        <div class="cv-title-left">${esc(title)}</div>
+        ${S.phone||S.email||S.location?`<div class="cv-sec-hd-l">Contact</div>
+          ${S.phone?`<div class="cv-info-row">📱 ${esc(S.phone)}</div>`:''}
+          ${S.email?`<div class="cv-info-row">✉ ${esc(S.email)}</div>`:''}
+          ${S.location?`<div class="cv-info-row">📍 ${esc(S.location)}</div>`:''}
+          ${S.linkedin?`<div class="cv-info-row">🔗 ${esc(S.linkedin)}</div>`:''}
+        `:''}
+        ${personalBioRows('cv-info-row','','').length?`<div class="cv-sec-hd-l">Personal</div>${personalBioRows('cv-info-row','','')}` :''}
+        ${S.skills.length?`<div class="cv-sec-hd-l">Skills</div><div>${skillsHTML('skill-tag')}</div>`:''}
+        ${S.langs.length?`<div class="cv-sec-hd-l">Languages</div>${S.langs.map(l=>`<div class="cv-lang">🌐 ${esc(l)}</div>`).join('')}`:''}
+      </div>
+      <div class="cv-right">
+        <h1>${esc(name)}</h1>
+        <div class="sub">${esc(title)}</div>
+        ${S.bio?`<p style="font-size:12px;color:#555;margin:8px 0 4px;line-height:1.6;">${esc(S.bio)}</p>`:''}
+        ${S.exp.length?`<div class="cv-sec-hd-r">Work Experience</div>${expHTML('cv-entry')}`:''}
+        ${S.edu.length?`<div class="cv-sec-hd-r">Education</div>${eduHTML('cv-entry')}`:''}
+        ${S.refOnRequest?`<div class="cv-sec-hd-r">References</div><p style="font-size:12px;color:#666;">Available on request</p>`:''}
+      </div>
+    </div>`;
+  }
+  else if (currentTemplate === 'gulf') {
+    out.innerHTML = `<div class="cv-gulf">
+      <div class="cv-left">
+        <div class="cv-photo" style="width:88px;height:88px;border-radius:50%;border:3px solid rgba(255,255,255,.25);margin:0 auto 12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:30px;background:#004080;">
+          ${S.photo?`<img src="${S.photo}" style="width:100%;height:100%;object-fit:cover;">`:'👤'}
+        </div>
+        <div class="cv-name-left">${esc(name)}</div>
+        <div class="cv-title-left">${esc(title)}</div>
+        ${S.phone||S.email||S.location?`<div class="cv-sec-hd-l">Contact</div>
+          ${S.phone?`<div class="cv-info-row">📱 ${esc(S.phone)}</div>`:''}
+          ${S.email?`<div class="cv-info-row">✉ ${esc(S.email)}</div>`:''}
+          ${S.location?`<div class="cv-info-row">📍 ${esc(S.location)}</div>`:''}
+        `:''}
+        ${S.skills.length?`<div class="cv-sec-hd-l">Skills</div><div>${skillsHTML('skill-tag')}</div>`:''}
+        ${S.langs.length?`<div class="cv-sec-hd-l">Languages</div>${S.langs.map(l=>`<div class="cv-info-row">🌐 ${esc(l)}</div>`).join('')}`:''}
+        ${personalBioRows('cv-info-row','','').length?`<div class="cv-sec-hd-l">Details</div>${personalBioRows('cv-info-row','','')}` :''}
+      </div>
+      <div class="cv-right">
+        <h1>${esc(name)}</h1>
+        <div class="sub">${esc(title)}</div>
+        ${S.bio?`<p style="font-size:12px;color:#555;margin:8px 0 4px;line-height:1.6;">${esc(S.bio)}</p>`:''}
+        ${S.exp.length?`<div class="cv-sec-hd-r">Experience</div>${expHTML('cv-entry')}`:''}
+        ${S.edu.length?`<div class="cv-sec-hd-r">Education</div>${eduHTML('cv-entry')}`:''}
+        ${S.refOnRequest?`<div class="cv-sec-hd-r">References</div><p style="font-size:12px;color:#666;">Available on request</p>`:''}
+      </div>
+    </div>`;
+  }
+  else if (currentTemplate === 'classic') {
+    out.innerHTML = `<div class="cv-classic">
+      ${S.photo?`<img src="${S.photo}" class="cv-photo-classic">`:''}
+      <div class="cv-head">
+        <h1>${esc(name)}</h1>
+        <div class="sub">${esc(title)}</div>
+        <div class="contacts">${contactsLine()}</div>
+      </div>
+      ${S.bio?`<div class="cv-sec"><div class="cv-sec-hd">Objective</div><p style="font-size:12px;color:#444;line-height:1.6;">${esc(S.bio)}</p></div>`:''}
+      ${personalBioRows().length?`<div class="cv-sec"><div class="cv-sec-hd">Personal Details</div>${personalBioRows()}</div>`:''}
+      ${S.exp.length?`<div class="cv-sec"><div class="cv-sec-hd">Work Experience</div>${expHTML('cv-entry')}</div>`:''}
+      ${S.edu.length?`<div class="cv-sec"><div class="cv-sec-hd">Education</div>${eduHTML('cv-entry')}</div>`:''}
+      ${S.skills.length?`<div class="cv-sec"><div class="cv-sec-hd">Skills</div>${skillsHTML('skill-tag')}</div>`:''}
+      ${S.langs.length?`<div class="cv-sec"><div class="cv-sec-hd">Languages</div>${S.langs.map(l=>`<span class="skill-tag">${esc(l)}</span>`).join('')}</div>`:''}
+      ${S.refOnRequest?`<div class="cv-sec"><div class="cv-sec-hd">References</div><p style="font-size:12px;color:#666;">Available on request</p></div>`:''}
+    </div>`;
+  }
+  else if (currentTemplate === 'minimal') {
+    out.innerHTML = `<div class="cv-minimal">
+      <div class="cv-head">
+        <h1>${esc(name)}</h1>
+        ${title?`<div class="sub">${esc(title)}</div>`:''}
+        <div class="contacts">${contactsLine()}</div>
+      </div>
+      ${S.bio?`<div class="cv-sec"><div class="cv-sec-hd">About</div><p style="font-size:12px;color:#555;line-height:1.6;">${esc(S.bio)}</p></div>`:''}
+      ${S.exp.length?`<div class="cv-sec"><div class="cv-sec-hd">Experience</div>${expHTML('cv-entry')}</div>`:''}
+      ${S.edu.length?`<div class="cv-sec"><div class="cv-sec-hd">Education</div>${eduHTML('cv-entry')}</div>`:''}
+      ${S.skills.length?`<div class="cv-sec"><div class="cv-sec-hd">Skills</div>${skillsHTML('skill-tag')}</div>`:''}
+      ${S.langs.length?`<div class="cv-sec"><div class="cv-sec-hd">Languages</div>${S.langs.map(l=>`<span class="skill-tag">${esc(l)}</span>`).join('')}</div>`:''}
+      ${personalBioRows().length?`<div class="cv-sec"><div class="cv-sec-hd">Details</div>${personalBioRows()}</div>`:''}
+      ${S.refOnRequest?`<div class="cv-sec"><div class="cv-sec-hd">References</div><p style="font-size:12px;color:#999;">Available on request</p></div>`:''}
+    </div>`;
+  }
+  else if (currentTemplate === 'dark') {
+    out.innerHTML = `<div class="cv-dark">
+      <div class="cv-head">
+        <div class="cv-photo-dark">
+          ${S.photo?`<img src="${S.photo}" style="width:100%;height:100%;object-fit:cover;">`:'👤'}
+        </div>
+        <div>
+          <h1>${esc(name)}</h1>
+          <div class="sub">${esc(title)}</div>
+          <div class="contacts">${contactsLine()}</div>
+        </div>
+      </div>
+      ${S.bio?`<div class="cv-sec"><div class="cv-sec-hd">About Me</div><p style="font-size:12px;color:#aaa;line-height:1.6;">${esc(S.bio)}</p></div>`:''}
+      ${S.skills.length?`<div class="cv-sec"><div class="cv-sec-hd">Skills</div>${skillsHTML('skill-tag')}</div>`:''}
+      ${S.exp.length?`<div class="cv-sec"><div class="cv-sec-hd">Experience</div>${expHTML('cv-entry')}</div>`:''}
+      ${S.edu.length?`<div class="cv-sec"><div class="cv-sec-hd">Education</div>${eduHTML('cv-entry')}</div>`:''}
+      ${S.langs.length?`<div class="cv-sec"><div class="cv-sec-hd">Languages</div>${S.langs.map(l=>`<span class="skill-tag">${esc(l)}</span>`).join('')}</div>`:''}
+      ${personalBioRows('cv-entry','cv-entry-sub','cv-entry-title').length?`<div class="cv-sec"><div class="cv-sec-hd">Personal</div>${personalBioRows()}</div>`:''}
+      ${S.refOnRequest?`<div class="cv-sec"><div class="cv-sec-hd">References</div><p style="font-size:12px;color:#666;">Available on request</p></div>`:''}
+    </div>`;
+  }
+  else if (currentTemplate === 'biodata') {
+    out.innerHTML = `<div class="cv-biodata">
+      <div class="cv-head">
+        ${S.photo?`<img src="${S.photo}" class="cv-photo-bio">`:''}
+        <h1>${esc(name)}</h1>
+        ${title?`<div class="sub">${esc(title)}</div>`:''}
+      </div>
+      <div class="cv-sec"><div class="cv-sec-hd">Personal Details</div>
+        ${S.phone?`<div class="bio-row"><span class="lbl">Phone</span><span class="val">${esc(S.phone)}</span></div>`:''}
+        ${S.email?`<div class="bio-row"><span class="lbl">Email</span><span class="val">${esc(S.email)}</span></div>`:''}
+        ${S.location?`<div class="bio-row"><span class="lbl">Address</span><span class="val">${esc(S.location)}</span></div>`:''}
+        ${S.dob?`<div class="bio-row"><span class="lbl">Date of Birth</span><span class="val">${esc(S.dob)}</span></div>`:''}
+        ${S.gender?`<div class="bio-row"><span class="lbl">Gender</span><span class="val">${esc(S.gender)}</span></div>`:''}
+        ${S.nationality?`<div class="bio-row"><span class="lbl">Nationality</span><span class="val">${esc(S.nationality)}</span></div>`:''}
+        ${S.religion?`<div class="bio-row"><span class="lbl">Religion</span><span class="val">${esc(S.religion)}</span></div>`:''}
+        ${S.marital?`<div class="bio-row"><span class="lbl">Marital Status</span><span class="val">${esc(S.marital)}</span></div>`:''}
+        <div class="bio-row"><span class="lbl">Passport</span><span class="val">${S.hasPassport?(S.passportNo||'Available')+(S.passportExp?' — Exp: '+S.passportExp:''):'Not available'}</span></div>
+        ${S.visa?`<div class="bio-row"><span class="lbl">Visa Status</span><span class="val">${esc(S.visa)}</span></div>`:''}
+      </div>
+      ${S.bio?`<div class="cv-sec"><div class="cv-sec-hd">Objective</div><p style="font-size:12px;line-height:1.6;">${esc(S.bio)}</p></div>`:''}
+      ${S.edu.length?`<div class="cv-sec"><div class="cv-sec-hd">Education</div>${eduHTML('cv-entry')}</div>`:''}
+      ${S.exp.length?`<div class="cv-sec"><div class="cv-sec-hd">Work Experience</div>${expHTML('cv-entry')}</div>`:''}
+      ${S.skills.length?`<div class="cv-sec"><div class="cv-sec-hd">Skills</div>${skillsHTML('skill-tag')}</div>`:''}
+      ${S.langs.length?`<div class="cv-sec"><div class="cv-sec-hd">Languages Known</div>${S.langs.map(l=>`<span class="skill-tag">${esc(l)}</span>`).join('')}</div>`:''}
+      ${S.refOnRequest?`<div class="cv-sec"><div class="cv-sec-hd">References</div><p style="font-size:12px;">Available on request</p></div>`:''}
+    </div>`;
+  }
+  else if (currentTemplate === 'modern') {
+    out.innerHTML = `<div class="cv-modern">
+      <div class="cv-banner">
+        <div class="cv-photo-mod">
+          ${S.photo?`<img src="${S.photo}" style="width:100%;height:100%;object-fit:cover;">`:'👤'}
+        </div>
+        <div>
+          <h1>${esc(name)}</h1>
+          <div class="sub">${esc(title)}</div>
+          <div class="contacts">${contactsLine()}</div>
+        </div>
+      </div>
+      <div class="cv-content">
+        <div class="cv-left-mod">
+          ${S.skills.length?`<div class="cv-sec-hd-l">Skills</div>${skillsHTML('skill-tag')}`:''}
+          ${S.langs.length?`<div class="cv-sec-hd-l">Languages</div>${S.langs.map(l=>`<div style="font-size:12px;color:#555;margin-bottom:4px;">🌐 ${esc(l)}</div>`).join('')}`:''}
+          ${personalBioRows('cv-modern-row').length?`<div class="cv-sec-hd-l" style="margin-top:12px;">Details</div>
+            ${[S.dob,S.gender,S.nationality,S.marital].filter(Boolean).map((v,i)=>{
+              const labels=['DOB','Gender','Nationality','Marital'];
+              return `<div class="bio-row"><span class="lbl">${labels[i]}</span><span>${esc(v)}</span></div>`;
+            }).join('')}
+            <div class="bio-row"><span class="lbl">Passport</span><span>${S.hasPassport?'Yes':'No'}</span></div>
+          `:''}
+        </div>
+        <div class="cv-right-mod">
+          ${S.bio?`<div class="cv-sec-hd-r">About</div><p style="font-size:12px;color:#555;line-height:1.6;">${esc(S.bio)}</p>`:''}
+          ${S.exp.length?`<div class="cv-sec-hd-r">Experience</div>${expHTML('cv-entry')}`:''}
+          ${S.edu.length?`<div class="cv-sec-hd-r">Education</div>${eduHTML('cv-entry')}`:''}
+          ${S.refOnRequest?`<div class="cv-sec-hd-r">References</div><p style="font-size:12px;color:#888;">Available on request</p>`:''}
+        </div>
+      </div>
+    </div>`;
+  }
+}
+
+// ══ PDF DOWNLOAD ════════════════════════════════
+function downloadPDF() {
+  const el   = document.getElementById('cv-output');
+  const name = (S.name || 'Resume').replace(/\s+/g,'-');
+  const opt  = {
+    margin:    0,
+    filename:  `${name}-CV.pdf`,
+    image:     { type:'jpeg', quality:0.97 },
+    html2canvas: { scale:2, useCORS:true, letterRendering:true },
+    jsPDF:     { unit:'mm', format:'a4', orientation:'portrait' }
+  };
+  html2pdf().set(opt).from(el).save();
+}
+
+// ══ RESET ═══════════════════════════════════════
+function resetForm() {
+  if (!confirm('Reset all fields?')) return;
+  S.photo = S.name = S.title = S.dob = S.gender = S.nationality = S.religion = S.marital = S.bio = '';
+  S.phone = S.email = S.location = S.linkedin = '';
+  S.hasPassport = false; S.passportNo = S.passportExp = S.visa = '';
+  S.skills = []; S.exp = []; S.edu = []; S.langs = [];
+  document.querySelectorAll('#formPanel input, #formPanel select, #formPanel textarea').forEach(el => {
+    if (el.type === 'checkbox') el.checked = (el.id === 'f_ref_on_request');
+    else el.value = '';
+  });
+  document.getElementById('photoCircle').innerHTML = '<span id="photoEmoji">📷</span>';
+  document.getElementById('skillTags').innerHTML = '';
+  document.getElementById('langTags').innerHTML = '';
+  document.getElementById('expList').innerHTML = '';
+  document.getElementById('eduList').innerHTML = '';
+  document.getElementById('passport_fields').style.display = 'none';
+  document.getElementById('no_passport_note').style.display = 'block';
+  render();
+}
+
+// ══ INIT ════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
